@@ -1,0 +1,87 @@
+generator client {
+  provider        = "prisma-client-js"
+  binaryTargets   = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id             Int         @id @default(autoincrement())
+  name           String      @db.VarChar(120)
+  slug           String      @unique @db.VarChar(140)
+  description    String?     @db.Text
+  coverImage     String?     @db.VarChar(500)
+  accentColor    String      @default("#ea580c") @db.VarChar(20)
+  sortOrder      Int         @default(0)
+  isActive       Boolean     @default(true)
+  showOnHomepage Boolean     @default(true)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  cards  Card[]
+  guides GameGuide[]
+
+  @@index([isActive, showOnHomepage, sortOrder])
+}
+
+model Card {
+  id         Int      @id @default(autoincrement())
+  categoryId Int
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  title      String?  @db.VarChar(200)
+  content    String?  @db.Text
+  frontImage String?  @db.VarChar(500)
+  backImage  String?  @db.VarChar(500)
+  sortOrder  Int      @default(0)
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([categoryId, isActive, sortOrder])
+}
+
+model Admin {
+  id           Int      @id @default(autoincrement())
+  username     String   @unique @db.VarChar(80)
+  email        String?  @unique @db.VarChar(200)
+  passwordHash String   @db.VarChar(255)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model GameGuide {
+  id          Int       @id @default(autoincrement())
+  categoryId  Int?
+  category    Category? @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  title       String    @db.VarChar(200)
+  description String?   @db.Text
+  sortOrder   Int       @default(0)
+  isPublished Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  steps GameGuideStep[]
+
+  @@index([isPublished, sortOrder])
+  @@index([categoryId])
+}
+
+model GameGuideStep {
+  id          Int       @id @default(autoincrement())
+  gameGuideId Int
+  gameGuide   GameGuide @relation(fields: [gameGuideId], references: [id], onDelete: Cascade)
+
+  title       String    @db.VarChar(200)
+  description String?   @db.Text
+  image       String?   @db.VarChar(500)
+  sortOrder   Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([gameGuideId, sortOrder])
+}
