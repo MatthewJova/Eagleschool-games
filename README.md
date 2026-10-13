@@ -1,4 +1,4 @@
-# Conversation Card — Digital Conversation Card Game
+# Eagle School Games — Digital Conversation Card Game
 
 Aplikasi web permainan kartu percakapan digital. Pengunjung dapat langsung bermain tanpa login; hanya administrator yang login untuk mengelola konten.
 
@@ -149,7 +149,7 @@ SESSION_SECRET="<64 hex acak — wajib, minimal 16 karakter>"
 ADMIN_USERNAME="admin"          # dipakai seed untuk admin pertama
 ADMIN_PASSWORD="<password>"     # dipakai seed; kosongkan untuk skip
 ADMIN_EMAIL="admin@example.com"
-NEXT_PUBLIC_APP_NAME="Conversation Card"
+NEXT_PUBLIC_APP_NAME="Eagle School Games"
 ```
 
 Hasilkan secret: `openssl rand -hex 32` (atau generator acak lainnya). Jangan commit `.env`.
@@ -192,6 +192,69 @@ Production:
 npm run build          # prisma generate + next build
 npm start              # http://localhost:3000
 ```
+
+## Instalasi di Server (via Git)
+
+Untuk server dengan akses terminal dan Node.js v18+ (mis. VPS atau cPanel
+dengan terminal). Prasyarat: MySQL sudah jalan, Node.js v18+, npm, git.
+
+```bash
+git clone https://github.com/MatthewJova/Eagleschool-games.git
+cd Eagleschool-games
+
+# 1. Konfigurasi environment
+cp .env.example .env
+#    Edit .env: isi DATABASE_URL MySQL server, SESSION_SECRET acak,
+#    ALLOWED_ADMIN_IPS, dan kredensial admin.
+
+# 2. Install dependency
+npm install
+
+# 3. Setup database
+npm run db:deploy      # apply migration
+npm run seed           # opsional: buat admin pertama (butuh ADMIN_PASSWORD di .env)
+
+# 4. Build & jalankan
+npm run build
+npm prune --omit=dev   # buang TypeScript/ESLint/tailwind dll (hemat ±150-200MB)
+npm start              # http://localhost:3000
+```
+
+Agar app terus berjalan setelah logout/ reboot, gunakan process manager:
+
+```bash
+npm install -g pm2
+pm2 start npm --name eagleschool -- start
+pm2 save
+pm2 startup            # ikuti instruksi yang dicetak
+```
+
+Atau lewat **Setup Node.js App** di cPanel (Application root = folder repo,
+startup file = `node_modules/next/dist/bin/next`, args = `start`, atau pakai
+PM2 seperti di atas).
+
+### Catatan disk (server limit 500MB)
+
+- Peak pemakaian saat `npm install`: **±300MB** (termasuk devDependencies).
+- Setelah `npm prune --omit=dev`: project total **±150MB** (node_modules
+  produksi + `.next` + aset). Aman di bawah 500MB.
+- Jangan commit/`git push` dari server; `.env` sudah di-gitignore.
+
+### Update setelah perubahan kode
+
+```bash
+cd Eagleschool-games
+git pull
+npm install
+npm run build
+npm prune --omit=dev
+pm2 restart eagleschool    # atau restart dari panel hosting
+```
+
+### Alternatif: upload tanpa build di server
+
+Kalau server tidak memungkinkan untuk install/build, gunakan paket standalone
+(±47MB) — lihat `DEPLOY.md`.
 
 ## Cara Menguji PWA
 
