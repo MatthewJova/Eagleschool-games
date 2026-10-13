@@ -4,7 +4,7 @@
  * - Gambar kartu (/cards, /uploads): cache-first (versioned).
  * - /admin, /api, dan request non-GET: TIDAK PERNAH di-cache.
  */
-const VERSION = "cc-v1";
+const VERSION = "cc-v2";
 const STATIC_CACHE = `static-${VERSION}`;
 const IMAGE_CACHE = `images-${VERSION}`;
 const PAGE_CACHE = `pages-${VERSION}`;
