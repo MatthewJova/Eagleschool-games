@@ -33,7 +33,7 @@ di-commit; file `.env` lokal TIDAK ikut ter-copy ke paket deploy):
 ```
 DATABASE_URL="mysql://USER:PASS@localhost:3306/DBNAME"
 SESSION_SECRET="isi-dengan-string-acak-panjang"
-ALLOWED_ADMIN_IPS="IP-KAMU"
+ALLOWED_ADMIN_IPS="IP-KAMU atau 172.16.1.0/24"
 ADMIN_USERNAME="admin"
 ADMIN_PASSWORD="password-admin"
 ADMIN_EMAIL="admin@example.com"
@@ -43,6 +43,8 @@ NEXT_PUBLIC_APP_NAME="Eagle School Games"
 > `start.cjs` membaca `.env` ini otomatis sebelum menjalankan app.
 > Kalau panel Node.js kamu punya kotak "Environment Variables", isinya juga
 > boleh di sana (nilai di environment menang atas `.env`).
+> `ALLOWED_ADMIN_IPS` mendukung exact IP (`1.2.3.4`), prefix (`172.16.1.`),
+> dan CIDR (`172.16.1.0/24` untuk semua IP di jaringan WiFi tersebut).
 
 ### 4. Jalankan app
 

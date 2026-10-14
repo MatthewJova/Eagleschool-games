@@ -205,7 +205,8 @@ cd Eagleschool-games
 # 1. Konfigurasi environment
 cp .env.example .env
 #    Edit .env: isi DATABASE_URL MySQL server, SESSION_SECRET acak,
-#    ALLOWED_ADMIN_IPS, dan kredensial admin.
+#    ALLOWED_ADMIN_IPS (boleh exact IP, prefix "172.16.1.", atau CIDR
+#    "172.16.1.0/24"), dan kredensial admin.
 
 # 2. Install dependency
 npm install
