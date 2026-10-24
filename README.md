@@ -47,6 +47,224 @@ card/                       # root proyek
     └── lib/                # db, auth, session, queries, validations, actions
 ```
 
+## Panduan Setup Lengkap dari Nol
+
+Panduan ini untuk pemula, dari komputer kosong sampai aplikasi jalan. Ikuti urutannya.
+
+### 1. Install Prasyarat
+
+**Node.js + npm** (npm ikut terpasang otomatis):
+
+- Windows: unduh installer dari https://nodejs.org (pilih versi **LTS**, v18 atau lebih baru) → jalankan installer → Next sampai selesai.
+- Verifikasi di Terminal / Command Prompt:
+
+  ```bash
+  node -v   # harus v18 atau lebih baru, mis. v23.11.0
+  npm -v    # harus terpasang, mis. 10.9.2
+  ```
+
+**Git**:
+
+- Windows: unduh dari https://git-scm.com/download/win → instal dengan default.
+- Verifikasi:
+
+  ```bash
+  git --version
+  ```
+
+**MySQL**:
+
+- Windows: install [MySQL Community Server](https://dev.mysql.com/downloads/installer/) atau XAMPP (MySQL bawaan). Catat password root MySQL Anda.
+- Pastikan layanan MySQL berjalan.
+
+### 2. Buat Folder & Clone Repository
+
+Buka Terminal / Command Prompt, lalu:
+
+```bash
+mkdir projects            # nama folder bebas
+cd projects
+git clone https://github.com/MatthewJova/Eagleschool-games.git
+cd Eagleschool-games
+```
+
+### 3. Konfigurasi Environment (`.env`)
+
+Salin `.env.example` menjadi `.env`:
+
+```bash
+# Windows
+copy .env.example .env
+
+# Linux / macOS
+cp .env.example .env
+```
+
+Lalu buka `.env` dengan Notepad (`notepad .env`) dan isi:
+
+```
+DATABASE_URL="mysql://root:PASSWORD_MYSQL_ANDA@localhost:3306/conversation_card"
+SESSION_SECRET="<64 karakter hex acak>"
+ADMIN_USERNAME="admin"
+ADMIN_PASSWORD="<password admin yang diinginkan>"
+ADMIN_EMAIL="admin@example.com"
+ALLOWED_ADMIN_IPS=""
+NEXT_PUBLIC_APP_NAME="Eagle School Games"
+```
+
+- Ganti `PASSWORD_MYSQL_ANDA` dengan password root MySQL Anda (jika root tanpa password, kosongkan seperti `root:@localhost`).
+- Untuk `SESSION_SECRET`, generate acak dengan:
+
+  ```bash
+  node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+  ```
+
+  Tempel hasilnya. Minimal 16 karakter — jika tidak, aplikasi menolak jalan.
+- `ADMIN_PASSWORD` dipakai saat seed untuk membuat akun admin pertama.
+
+### 4. Buat Database
+
+Buka MySQL shell atau phpMyAdmin, lalu jalankan:
+
+```sql
+CREATE DATABASE conversation_card CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+### 5. Install Dependency
+
+```bash
+npm install
+```
+
+Tunggu sampai selesai (±2-5 menit, koneksi internet dibutuhkan).
+
+### 6. Migrate Database
+
+```bash
+# Development (interaktif, bisa bikin migration baru)
+npm run db:migrate
+
+# Production / non-interaktif — pakai ini jika diminta
+npm run db:deploy
+```
+
+Perintah ini membuat seluruh tabel (Category, Card, GameGuide, GameGuideStep, Admin) di database `conversation_card`.
+
+### 7. Buat Akun Admin & Seed Data
+
+```bash
+npm run seed
+```
+
+Membuat kategori, kartu contoh, panduan, dan akun admin (pakai `ADMIN_PASSWORD` dari `.env`). Alternatif interaktif tanpa `.env`:
+
+```bash
+npm run create-admin
+```
+
+### 8. Build & Jalankan
+
+**Production (disarankan):**
+
+```bash
+npm run build    # prisma generate + next build, tunggu sampai sukses
+npm start        # aplikasi jalan di http://localhost:3000
+```
+
+**Development:**
+
+```bash
+npm run dev      # http://localhost:3000 (hot reload, hit pertama tiap halaman lambat)
+```
+
+Buka http://localhost:3000 di browser. Halaman admin: http://localhost:3000/admin (login dengan username & password dari `.env`).
+
+### 9. Checklist Verifikasi
+
+- [ ] `http://localhost:3000` menampilkan homepage dengan daftar kategori
+- [ ] `http://localhost:3000/category/god` menampilkan kartu (flip 3D jalan)
+- [ ] `http://localhost:3000/admin` tanpa login → redirect ke halaman login
+- [ ] Login admin berhasil dan dashboard statistik terbuka
+
+### Troubleshooting Umum
+
+| Gejala | Solusi |
+| --- | --- |
+| `npm : command not found` | Node.js belum terpasang / terminal belum dibuka ulang setelah instalasi. Tutup dan buka lagi terminal. |
+| `P1001` / `Can't reach database server` | Layanan MySQL belum jalan, atau `DATABASE_URL` salah (host/port/password). |
+| `Environment variable not found: DATABASE_URL` | File `.env` belum dibuat atau nama filenya salah (harus `.env`, bukan `.env.txt`). |
+| `SESSION_SECRET ... too short` | Secret minimal 16 karakter. Generate ulang dengan perintah di langkah 3. |
+| `EADDRINUSE : port 3000` | Port sudah dipakai proses lain. Hentikan prosesnya atau jalankan `npm start -- -p 3001`. |
+| `Unknown database 'conversation_card'` | Langkah 4 (CREATE DATABASE) belum dijalankan. |
+| Migration gagal / error schema | Pastikan tidak ada file migration yang diedit. Jalankan `npm run db:deploy`. |
+
+## Menjalankan & Mengakses dari HP di Jaringan Lokal (LAN)
+
+Selama PC (server) dan HP terhubung **WiFi/jaringan yang sama**, HP bisa membuka aplikasi langsung dari browser.
+
+### 1. Cari IP LAN PC Anda
+
+```bash
+# Windows — lihat bagian "IPv4 Address" pada adapter WiFi/Ethernet
+ipconfig
+
+# Linux / macOS
+ip a          # atau ifconfig
+```
+
+Contoh hasil: `192.168.1.5` (jangan pakai `127.0.0.1`).
+
+### 2. Jalankan Aplikasi
+
+```bash
+npm run build   # jika belum pernah build atau kode berubah
+npm start
+```
+
+`next start` secara default mendengarkan di **semua interface** (`0.0.0.0`), jadi tidak perlu konfigurasi tambahan.
+
+### 3. Buka dari HP
+
+Di browser HP, akses:
+
+```
+http://192.168.1.5:3000
+```
+
+(ganti `192.168.1.5` dengan IP LAN PC Anda). Halaman publik — homepage, kategori, kartu, modal Cara Bermain — langsung bisa dimainkan.
+
+### 4. Izinkan di Firewall
+
+Jika HP gagal connect (timeout), Windows Firewall kemungkinan memblokir Node.js:
+
+- Windows: buka **Windows Defender Firewall → Allow an app through firewall → Change settings → Allow another app** → pilih `node.exe` (di `C:\Program Files\nodejs\`), centang **Private** → OK.
+- Alternatif cepat (PowerShell as Administrator):
+
+  ```powershell
+  New-NetFirewallRule -DisplayName "Next.js 3000" -Direction Inbound -LocalPort 3000 -Protocol TCP -Action Allow
+  ```
+
+### 5. Akses `/admin` dari HP (Penting)
+
+Dashboard admin dilindungi IP allowlist (`ALLOWED_ADMIN_IPS` di `.env`). Dari HP, IP yang terbaca adalah **IP HP itu sendiri** (bukan `localhost`), sehingga HP akan ditolak kecuali IP-nya didaftarkan:
+
+1. Cari IP HP: Android → Settings → About phone → Status; iPhone → Settings → Wi-Fi → tap info icon.
+2. Edit `.env`, tambahkan IP tersebut — atau lebih praktis, izinkan satu subnet jaringan Anda:
+
+   ```
+   ALLOWED_ADMIN_IPS="192.168.1.0/24"
+   ```
+
+   (format lain: exact `"192.168.1.23"`, prefix `"192.168.1."`, atau beberapa IP dipisah koma).
+3. Restart aplikasi (`Ctrl+C` lalu `npm start`).
+
+Kosongkan `ALLOWED_ADMIN_IPS=""` untuk menonaktifkan pembatasan IP sepenuhnya (tidak disarankan untuk server publik).
+
+Catatan:
+
+- Pastikan PC dan HP benar-benar satu jaringan. Jaringan tamu/hotspot hotel sering mengaktifkan *client isolation* sehingga device tidak saling bisa diakses.
+- Untuk produksi di internet, gunakan VPS + domain + HTTPS seperti di bagian "Instalasi di Server (via Git)" di bawah.
+
 ## Halaman
 
 **Publik (tanpa login):**
